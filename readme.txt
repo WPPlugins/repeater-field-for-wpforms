@@ -1,9 +1,9 @@
 === Repeater Fields for WPForms ===
 Contributors: Rednumber
 Tags: WPForms, WPForms fields, Repeater, Repeater form, Repeater field
-Requires at least: 4.0
-Tested up to: 6.5.2
-Stable tag: 1.3.6
+Requires at least: 2.0
+Tested up to: 6.6.2
+Stable tag: 1.4.6
 Requires PHP: 5.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -58,6 +58,18 @@ Have you ever wanted to let your users submit multiple entries of the same field
 3. Addmin builder
 
 == Changelog ==
+= 1.4.6 =
+- Added: added hook fiter
+
+= 1.4.2 =
+- Fixed: Phone field
+
+= 1.4.1 =
+- Fixed: Show textarea hidden
+
+= 1.4.0 =
+- Fixed: Compatible with WPForms 1.8.9
+
 = 1.3.6 =
 - Fixed: Not Working with conditional hide
 

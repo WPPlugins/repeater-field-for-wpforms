@@ -1,4 +1,4 @@
-div.wpforms-container-full .wpforms-form .hidden, .repeater-remove-toolbar .repeater-field-header-acctions-remove{
+div.wpforms-container-full .wpforms-form .hidden, .repeater-remove-toolbar .repeater-field-header-acctions-remove,.wpforms-form .hidden{
     display: none !important;
 }
 .elementor-field-type-repeater>label {
@@ -17,6 +17,7 @@ div.wpforms-container-full .wpforms-form .hidden, .repeater-remove-toolbar .repe
     border-radius: 103px 103px 103px 103px !important;
     padding: 10px 20px 10px 20px !important;
     color: #fff !important;
+    text-decoration: none;
 }
 .wpforms-form .wpforms-repeater-field-button-add:hover {
     box-shadow: 4px 4px 0 0 rgba(0,0,0,.35)!important;

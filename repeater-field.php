@@ -22,7 +22,7 @@ class WPForms_Field_Repeater extends WPForms_Field {
 	public function init() {
 		// Define field type information.
 		$this->name  = esc_html__( 'End Repeater', 'wpforms' );
-		$this->type  = 'repeater';
+		$this->type  = 'superaddons_repeater';
 		$this->icon  = 'fa-list-ul';
 		$this->order = 550;
 		$this->group = 'standard';
@@ -51,7 +51,7 @@ class WPForms_Field_Repeater extends WPForms_Field {
 					$zo = true;
 					continue;
 				}
-				if($field["type"] == "repeater"){
+				if($field["type"] == "superaddons_repeater"){
 					$new_datas[] = $field;
 					$zo = false;
 					continue;
@@ -70,20 +70,19 @@ class WPForms_Field_Repeater extends WPForms_Field {
 	function frontend_js($forms){
 		if (
 			wpforms()->frontend->assets_global() ||
-			true === wpforms_has_field_type( 'repeater', $forms, true )
+			true === wpforms_has_field_type( 'superaddons_repeater', $forms, true )
 		) {
 			wp_enqueue_script(
 				'wpforsm_repeater',
 				WPFORMS_REPEATER_FIELD_PLUGIN_URL . 'libs/wp_repeater.js',
-				array("jquery"),
-				"1.1.2"
+				array("jquery"),time()
 			);
 		}
 	}
 	function frontend_css($forms){
 		if (
 			wpforms()->frontend->assets_global() ||
-			true === wpforms_has_field_type( 'repeater', $forms, true )
+			true === wpforms_has_field_type( 'superaddons_repeater', $forms, true )
 		) {
 			wp_enqueue_style(
 				'repeater_icon',
@@ -93,7 +92,7 @@ class WPForms_Field_Repeater extends WPForms_Field {
 			wp_enqueue_style(
 				'wpforsm_repeater',
 				WPFORMS_REPEATER_FIELD_PLUGIN_URL . 'libs/wp_repeater.css',
-				array()
+				array(),"10.0"
 			);
 		}
 	}
@@ -315,12 +314,12 @@ class WPForms_Field_Repeater extends WPForms_Field {
 			<?php
 			$allowed_html = array(
 			    'input' => array(
-			        'type'      => array(),
-			        'name'      => array(),
-			        'value'     => array(),
-			        'id'   => array(),
-			        'class'   => array(),
-			        'aria-errormessage'   => array(),
+				'type'      => array(),
+				'name'      => array(),
+				'value'     => array(),
+				'id'   => array(),
+				'class'   => array(),
+				'aria-errormessage'   => array(),
 			    ),
 			);
 			echo wp_kses( $input,$allowed_html); 
@@ -385,6 +384,7 @@ class WPForms_Field_Repeater extends WPForms_Field {
 			}
 			$value .="\r";
 		}
+		$value = apply_filters( "yeeaddons_wp_repeater_format", $value ,$datas ,$datas_submit );
 		wpforms()->process->fields[ $field_id ] = array(
 			'name'  => $name,
 			'value' => $value,
@@ -395,7 +395,6 @@ class WPForms_Field_Repeater extends WPForms_Field {
 	function get_lb_by_id($id,$form_data){
 		$lb = '#'.$id;
 		foreach( $form_data as $field ){
-			//var_dump($field);
 			if($id == $field["id"] ){
 				$lb = ! empty( $field['label'] ) ? sanitize_text_field( $field['label'] ) : '#'.$field["id"];
 				break;

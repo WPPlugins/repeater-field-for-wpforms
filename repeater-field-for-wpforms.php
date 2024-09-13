@@ -3,7 +3,7 @@
  * Plugin Name: Repeater Fields for WPForms
  * Plugin URI: https://add-ons.org/plugin/wpforms-repeater-fields/
  * Description: The repeater field allows you to create one or more sets of fields which can be repeated.
- * Version: 1.3.6
+ * Version: 1.4.6
  * Author: add-ons.org
  * Author URI: https://add-ons.org/
  * License: GPL v2 or later
@@ -28,11 +28,11 @@ class Superaddons_WPForms_Repeater_Fields {
             if($field["type"] == "repeater_start") { 
                 $add = true;
             }
-            if($field["type"] == "repeater") { 
+            if($field["type"] == "superaddons_repeater") { 
                 $add = false;
             }
             if($add){
-                 unset($fields_datas[$key]);
+                unset($fields_datas[$key]);
             }
         }
         return $fields_datas;

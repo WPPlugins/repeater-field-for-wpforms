@@ -94,6 +94,12 @@
 			update_repeater_count_header();
 			item.find("input[type=text],input[type=number],select,textarea").change();
 			$( document ).trigger( "done_load_repeater" );
+			loadSmartPhoneField();
+			$( '.wpforms-smart-phone-field' ).each( function() {
+				const $field = $( this );
+				console.log($field);
+				fixPhoneFieldSnippets( $field );
+			} );
 			if(typeof wpformsModernFileUpload !== 'undefined' ){
 				wpformsModernFileUpload.init();
 			}
@@ -129,7 +135,7 @@
 				var elements = $(this).nextAll();
 				elements.each(function(index){ 
 						var item = $(this).clone();
-						if( item.hasClass("wpforms-field-repeater") ) {
+						if( item.hasClass("wpforms-field-superaddons_repeater") ) {
 							$(this).attr("data-id",i);
 							step_field = $(this);
 							$(this).find(".wpforms-field-repeater-data").val(JSON.stringify({"count":1,"fields":names,"id":[]}));
@@ -181,7 +187,7 @@
 				}
 				setTimeout(function() {
 				  for (var j = 0; j < initial_rows; j++) {
-					add_repeater_data(step_field.closest(".wpforms-field-repeater"));
+					add_repeater_data(step_field.closest(".wpforms-field-superaddons_repeater"));
 				}
 				}, 100);
 				i++;
@@ -222,7 +228,7 @@
 			return html_step;
 		}
 		function update_repeater_count_header(){
-			$(".wpforms-field-repeater").each(function(){
+			$(".wpforms-field-superaddons_repeater").each(function(){
 					var i = 1;
 					$(".repeater-field-item",$(this)).each(function(){
 						$(this).find(".repeater-field-header-count").html(i);
@@ -266,8 +272,8 @@
 		}
 	    $("body").on("click",".wpforms-repeater-field-button-add",function(e){
 	    	e.preventDefault();
-	    	if( check_max_row($(this).closest(".wpforms-field-repeater")) ){
-	    		add_repeater_data($(this).closest(".wpforms-field-repeater"));
+	    	if( check_max_row($(this).closest(".wpforms-field-superaddons_repeater")) ){
+	    		add_repeater_data($(this).closest(".wpforms-field-superaddons_repeater"));
 	    	}else{
 	    		$(this).addClass('hidden');
 	    	}
@@ -286,14 +292,14 @@
 	    })
 	    $("body").on("click",".repeater-field-header-acctions-remove",function(e){
 	    	e.preventDefault();
-	    	$(this).closest(".wpforms-field-repeater").find(".wpforms-repeater-field-button-add").removeClass('hidden');
-	    	if( check_min_row($(this).closest(".wpforms-field-repeater")) ){
+	    	$(this).closest(".wpforms-field-superaddons_repeater").find(".wpforms-repeater-field-button-add").removeClass('hidden');
+	    	if( check_min_row($(this).closest(".wpforms-field-superaddons_repeater")) ){
 	    		var id = $(this).closest(".repeater-field-item").find(".container-repeater-field").data("id");
-	    		var datas = JSON.parse($(this).closest(".wpforms-field-repeater").find(".wpforms-field-repeater-data").val());
+	    		var datas = JSON.parse($(this).closest(".wpforms-field-superaddons_repeater").find(".wpforms-field-repeater-data").val());
 				var datas_ids = datas.id;
 				datas_ids = removeAR(datas_ids,id);
 				datas.id = datas_ids;
-				$(this).closest(".wpforms-field-repeater").find(".wpforms-field-repeater-data").val(JSON.stringify(datas));
+				$(this).closest(".wpforms-field-superaddons_repeater").find(".wpforms-field-repeater-data").val(JSON.stringify(datas));
 	    		$(this).closest(".repeater-field-item").remove();
 	    	}else{
 	    	}
@@ -317,6 +323,131 @@
 	    		wpforms_conditional_logic_id[id+'-'+rand_key] = {"logic":logic,"action":wpforms_conditional_logic_id[id].action };
 	    	}
 	    }
+		function getFirstBrowserLanguage() {
+			var nav = window.navigator,
+				browserLanguagePropertyKeys = [ 'language', 'browserLanguage', 'systemLanguage', 'userLanguage' ],
+				i,
+				language;
+
+			// Support for HTML 5.1 "navigator.languages".
+			if ( Array.isArray( nav.languages ) ) {
+				for ( i = 0; i < nav.languages.length; i++ ) {
+					language = nav.languages[ i ];
+					if ( language && language.length ) {
+						return language;
+					}
+				}
+			}
+
+			// Support for other well known properties in browsers.
+			for ( i = 0; i < browserLanguagePropertyKeys.length; i++ ) {
+				language = nav[ browserLanguagePropertyKeys[ i ] ];
+				if ( language && language.length ) {
+					return language;
+				}
+			}
+
+			return '';
+		}
+		function loadSmartPhoneField() {
+
+			// Only load if library exists.
+			if ( typeof $.fn.intlTelInput === 'undefined' ) {
+				return;
+			}
+
+			const inputOptions = {
+				countrySearch: false,
+				fixDropdownWidth: false,
+				preferredCountries: [ 'us', 'gb' ],
+			};
+
+			
+			var countryCode = "";
+			// Try to kick in an alternative solution if GDPR restrictions are enabled.
+			if ( wpforms_settings.gdpr ) {
+				var lang = getFirstBrowserLanguage(),
+					countryCode = lang.indexOf( '-' ) > -1 ? lang.split( '-' ).pop() : '';
+			}
+
+			// Make sure the library recognizes browser country code to avoid console error.
+			if ( countryCode ) {
+				var countryData = window.intlTelInputGlobals.getCountryData();
+
+				countryData = countryData.filter( function( country ) {
+					return country.iso2 === countryCode.toLowerCase();
+				} );
+				countryCode = countryData.length ? countryCode : '';
+			}
+
+			// Set default country.
+			inputOptions.initialCountry = wpforms_settings.gdpr && countryCode ? countryCode.toLowerCase() : 'auto';
+
+			$( '.wpforms-smart-phone-field' ).each( function( i, el ) {
+				const $el = $( el );
+
+				// Prevent initialization if the popup is hidden.
+				if ( $el.parents( '.elementor-location-popup' ).is( ':hidden' ) ) {
+					return false;
+				}
+
+				// Hidden input allows to include country code into submitted data.
+				inputOptions.hiddenInput = function( telInputName ) {
+					return {
+						phone: telInputName,
+					};
+				};
+				inputOptions.utilsScript = wpforms_settings.wpforms_plugin_url + 'assets/pro/lib/intl-tel-input/jquery.intl-tel-input-utils.min.js';
+
+				$el.intlTelInput( inputOptions );
+
+				// For proper validation, we should preserve the name attribute of the input field.
+				// But we need to modify original input name not to interfere with a hidden input.
+				$el.attr( 'name', 'wpf-temp-' + $el.attr( 'name' ) );
+
+				// Add special class to remove name attribute before submitting.
+				// So, only the hidden input value will be submitted.
+				$el.addClass( 'wpforms-input-temp-name' );
+
+				// Instantly update a hidden form input with a correct data.
+				// Previously "blur" only was used, which is broken in case Enter was used to submit the form.
+				$el.on( 'blur input', function() {
+					if ( $el.intlTelInput( 'isValidNumber' )) {
+						$el.siblings( 'input[type="hidden"]' ).val( $el.intlTelInput( 'getNumber' ) );
+					}
+				} );
+			} );
+
+			// Update hidden input of the `Smart` phone field to be sure the latest value will be submitted.
+			$( '.wpforms-form' ).on( 'wpformsBeforeFormSubmit', function() {
+
+				$( this ).find( '.wpforms-smart-phone-field' ).trigger( 'input' );
+			} );
+		}
+		function fixPhoneFieldSnippets( $field ) {
+			$field.siblings( 'input[type="hidden"]' ).each( function() {
+				if ( ! $( this ).attr( 'name' ).includes( 'function' ) ) {
+					return;
+				}
+
+				const data = $field.data( 'plugin_intlTelInput' );
+				const options = data.d || data.options;
+
+				if ( ! options ) {
+					return;
+				}
+
+				$field.intlTelInput( 'destroy' );
+				options.initialCountry = options.initialCountry.toLowerCase();
+				options.onlyCountries = options.onlyCountries.map( ( v ) => v.toLowerCase() );
+				options.preferredCountries = options.preferredCountries.map( ( v ) => v.toLowerCase() );
+				$field.intlTelInput( options );
+				$field.siblings( 'input[type="hidden"]' ).each( function() {
+					const $hiddenInput = $( this );
+					$hiddenInput.attr( 'name', $hiddenInput.attr( 'name' ).replace( 'wpf-temp-', '' ) );
+				} );
+			} );
+		}
 	     function Superaddons_loadDatePicker() {
 			if ( typeof $.fn.flatpickr !== 'undefined' ) {
 				$( '.wpforms-datepicker-wrap' ).each( function() {

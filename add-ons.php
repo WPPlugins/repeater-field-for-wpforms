@@ -20,6 +20,10 @@ class Superaddons_List_Addons {
         add_submenu_page( "quform.dashboard", "addons", "<span style='color:#f18500'>Add-ons </span><span class='update-plugins count-1'><span class='plugin-count'>36</span></span>", "manage_options", "quform.dashboard-addons", array( $this, 'page_addons_quform' ),999 );
         add_submenu_page( "wpforms-overview", "addons", "<span style='color:#f18500'>Add-ons </span><span class='update-plugins count-1'><span class='plugin-count'>9</span></span>", "manage_options", "wpforms.dashboard-addons", array( $this, 'page_addons_wpforms' ),999 );
         add_filter("http_response",array($this,"http_response_eform"),10,3);
+        add_submenu_page( "edit.php?post_type=yeemail_template", "addons", "<span style='color:#f18500'>Add-ons </span>", "manage_options", "yeemail-addons", array( $this, 'page_yeemail' ),999 );
+    }
+    function page_yeemail(){
+        $this->page_addons("yeemail");
     }
     function page_addons_cf7(){
         $this->page_addons("cf7");
@@ -42,6 +46,29 @@ class Superaddons_List_Addons {
     function admin_head(){
         ?>
         <style type="text/css">
+            .pro_disable::after {
+                content: "Pro";
+                position: absolute;
+                bottom: 0;
+                right: 0;
+                background: red;
+                padding: 3px;
+                font-size: 11px;
+                color: #fff;
+                border-radius: 5px 0 0 0;
+            }
+            .pro_disable {
+                position: relative;
+            }
+            .pro_disable_padding{
+                padding: 10px !important;
+            }
+            .pro_text_style{
+                color:#9f9e9e;
+            }
+            body .pro_disable_fff {
+                background: transparent;
+            }
             .cf7-container-bundle {
                 border: 1px solid #e7e7e7;
                 padding: 10px;
