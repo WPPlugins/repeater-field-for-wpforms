@@ -1,9 +1,9 @@
 === Repeater Fields for WPForms ===
-Contributors: Rednumber
+Contributors: addonsorg
 Tags: WPForms, WPForms fields, Repeater, Repeater form, Repeater field
 Requires at least: 2.0
-Tested up to: 6.6.2
-Stable tag: 1.4.6
+Tested up to: 7.0
+Stable tag: 1.5.3
 Requires PHP: 5.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -15,6 +15,8 @@ The Repeater Fields for WPForms allow you to create one or more sets of fields t
 [youtube https://www.youtube.com/watch?v=79wBkjxbOFw]
 
 **DEMO**: <https://demo.add-ons.org/demo-repeater-fields/>
+**Download Pro Version**: <https://add-ons.org/plugin/repeater-field-for-wpforms-pro/>
+**Document**: <https://add-ons.org/document-wpfoms-repeater-fields-2/>
 
 The Repeater Fields for WPForms allow you to create one or more sets of fields that can be repeated.
 
@@ -31,16 +33,16 @@ Have you ever wanted to let your users submit multiple entries of the same field
 - **Payment fields support**
 - **Drag and drop repeatable fields**
 
-
 == Pro Version ==
 * File Upload Support
-* Unlimited minimum
+* Unlimited Minimum
 * Unlimited Maximum
 * Payment fields support
 * 30-day money-back guarantee
 * 1-year support
 
-**Download Pro Version**: <https://add-ons.org/plugin/wpforms-repeater-fields/>
+== WPForms Repeater==
+WPForms repeater fields, WPForms repeatable fields, add repeater to WPForms, dynamic fields WPForms, WPForms clone fields, WPForms repeat group of fields, WPForms repeat section, WPForms nested fields, repeat rows in WPForms, WPForms multi-entry fields, repeating field sets WPForms, WPForms dynamic form sections, WPForms custom repeater, WPForms flexible field group, WPForms add multiple entries, WPForms dynamic input, repeatable form blocks WPForms, WPForms field duplication, WPForms loop fields, WPForms add another row
 
 == Installation ==
 **Normal installation**
@@ -58,6 +60,21 @@ Have you ever wanted to let your users submit multiple entries of the same field
 3. Addmin builder
 
 == Changelog ==
+= 1.5.3 =
+- Added: Field webhook
+
+= 1.5.0 =
+- Fixed: Save option Initial Rows = 0
+
+= 1.4.9 =
+- Fixed: Checkbox
+
+= 1.4.8 =
+- Fixed: view entries
+
+= 1.4.7 =
+- Changed: Format style value
+
 = 1.4.6 =
 - Added: added hook fiter
 

@@ -1,6 +1,6 @@
 <?php
 if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
-class WPForms_Field_Repeater_Start extends WPForms_Field {
+class Yeeaddons_WPForms_Field_Repeater_Start extends WPForms_Field {
 	/**
 	 * Pages information.
 	 *
@@ -16,7 +16,7 @@ class WPForms_Field_Repeater_Start extends WPForms_Field {
 	 */
 	public function init() {
 		// Define field type information.
-		$this->name  = esc_html__( 'Start Repeater', 'wpforms' );
+		$this->name  = esc_html__( 'Repeater Start', 'wpforms' );
 		$this->type  = 'repeater_start';
 		$this->icon  = 'fa-list-ul';
 		$this->order = 540;
@@ -100,9 +100,9 @@ class WPForms_Field_Repeater_Start extends WPForms_Field {
 				'content' => $lbl . $fld,
 			)
 		);
-        echo $output ;        
+        echo $output; //phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped       
     }
-		public function field_options( $field ) {
+	public function field_options( $field ) {
 		/*
 		 * Basic field options.
 		 */
@@ -166,8 +166,13 @@ class WPForms_Field_Repeater_Start extends WPForms_Field {
 		</div>
 		<?php
 	}
-	public function format1( $field_id, $field_submit, $form_data ) { 
-		wpforms()->process->fields[ $field_id ] = array();
+	public function format( $field_id, $field_submit, $form_data ) { 
+		wpforms()->process->fields[ $field_id ] = array(
+			'name'  => "yeeaddons_hide_name",
+			'value' => "",
+			'id'    => absint( $field_id ),
+			'type'  => $this->type,
+		);
 	}
 }
-new WPForms_Field_Repeater_Start();
+new Yeeaddons_WPForms_Field_Repeater_Start();

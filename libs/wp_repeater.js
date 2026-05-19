@@ -1,7 +1,7 @@
 (function($) {
 "use strict";
-	jQuery(document).ready(function($){
-		 jQuery( '.wpforms-form' ).on( 'wpformsBeforeFormSubmit', function( e, response ) {
+	$(document).ready(function($){
+		$( '.wpforms-form' ).on( 'wpformsBeforeFormSubmit', function( e, response ) {
             var form = $(this);
             $(".container-repeater-field",form).each(function(){
 				var id = $(this).data("id");
@@ -17,10 +17,10 @@
 			})
         } );
 		setTimeout(function(){
-		 $(".wpforms-field-file-upload1").each(function(){
+			$(".wpforms-field-file-upload1").each(function(){
 				$(this).removeClass("wpforms-field-file-upload1").addClass("wpforms-field-file-upload");
 			})
-		 }, 2000); 
+		}, 2000); 
 		get_repeater_data_name();
 		function change_name_and_ids(item , field_end = null, id_rand = null){
 			var datas = JSON.parse(field_end.find(".wpforms-field-repeater-data").val());
@@ -30,7 +30,7 @@
 			field_end.find(".wpforms-field-repeater-data").val(JSON.stringify(datas));	
 			item = $(item);			
 			var formID = field_end.closest("form").data("formid");
-			item.find(".wpforms-field",).each(function(){ 
+			item.find(".wpforms-field").each(function(){ 
 				var field_id = $(this).data("field-id");
 				$(this).attr("data-field-id", field_id + "-" + id_rand);
 				var id = $(this).attr("id").replace("field_"+field_id+"-container", "field_"+field_id+ "-" + id_rand +"-container");
@@ -106,17 +106,17 @@
 			Superaddons_loadDatePicker();
 			Superaddons_loadTimePicker();
 			setTimeout(function(){
-			 $(".wpforms-field-file-upload1").each(function(){
+				$(".wpforms-field-file-upload1").each(function(){
 					$(this).removeClass("wpforms-field-file-upload1").addClass("wpforms-field-file-upload");
 				})
-			 }, 100);
-			 if(typeof wpformsModernFileUpload !== 'undefined' ){
-			 }
-			 try {
-				$( '.wpforms-masked-input' ).inputmask( { rightAlign: false } );
-			  }
-			  catch(err) {
-			  }
+			}, 100);
+			if(typeof wpformsModernFileUpload !== 'undefined' ){
+			}
+			try {
+			$( '.wpforms-masked-input' ).inputmask( { rightAlign: false } );
+			}
+			catch(err) {
+			}
 		}
 		function get_repeater_data(step_field,id_rand){
 			var text_html = repeater_decodeHtml(step_field.find(".wpforms-field-repeater-data-html").val());
@@ -138,13 +138,17 @@
 						if( item.hasClass("wpforms-field-superaddons_repeater") ) {
 							$(this).attr("data-id",i);
 							step_field = $(this);
-							$(this).find(".wpforms-field-repeater-data").val(JSON.stringify({"count":1,"fields":names,"id":[]}));
+							var uniqueArr = $.grep(names, function (element, index) {
+								return $.inArray(element, names) === index;
+							});
+							$(this).find(".wpforms-field-repeater-data").val(JSON.stringify({"count":1,"fields":uniqueArr,"id":[]}));
 							return false;
 						}
 						$(this).remove();
 						html_step.append(item);
 						$(this).find(".wpforms-field").each(function(index){
 							var item1 = $(this).clone();
+							
 							if( item1.find("input").attr("name") ) {
 								names.push(item1.find("input").attr("name"));
 							}else if( item1.find("textarea").attr("name") ){
@@ -186,9 +190,9 @@
 					step_field.addClass("repeater-remove-toolbar");
 				}
 				setTimeout(function() {
-				  for (var j = 0; j < initial_rows; j++) {
-					add_repeater_data(step_field.closest(".wpforms-field-superaddons_repeater"));
-				}
+					for (var j = 0; j < initial_rows; j++) {
+						add_repeater_data(step_field.closest(".wpforms-field-superaddons_repeater"));
+					}
 				}, 100);
 				i++;
 			})
@@ -220,7 +224,7 @@
 			$("#"+repeater_id).find(".repeater-field-item").remove();
 			var number = $(this).val();
 			for (let i = 0; i < number; i++) {
-			  $("#"+repeater_id).find(".wpforms-repeater-field-button-add").click();
+				$("#"+repeater_id).find(".wpforms-repeater-field-button-add").click();
 			}	
 		})
 		function get_repeater_data_header(start_field){
