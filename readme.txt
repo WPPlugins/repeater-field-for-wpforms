@@ -2,8 +2,8 @@
 Contributors: addonsorg
 Tags: WPForms, WPForms fields, Repeater, Repeater form, Repeater field
 Requires at least: 2.0
-Tested up to: 7.0
-Stable tag: 1.5.3
+Tested up to: 7.2
+Stable tag: 1.5.4
 Requires PHP: 5.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -60,6 +60,9 @@ WPForms repeater fields, WPForms repeatable fields, add repeater to WPForms, dyn
 3. Addmin builder
 
 == Changelog ==
+= 1.5.4 =
+- Added: Limit 
+
 = 1.5.3 =
 - Added: Field webhook
 

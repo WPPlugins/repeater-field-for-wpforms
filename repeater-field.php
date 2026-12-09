@@ -1,5 +1,6 @@
 <?php
-if (! defined('ABSPATH')) exit; // Exit if accessed directly
+if (!defined('ABSPATH'))
+	exit; // Exit if accessed directly
 /**
  * Pagebreak field.
  *
@@ -23,9 +24,9 @@ class Yeeaddons_WPForms_Field_Repeater extends WPForms_Field
 	public function init()
 	{
 		// Define field type information.
-		$this->name  = esc_html__('End Repeater', 'wpforms');
-		$this->type  = 'superaddons_repeater';
-		$this->icon  = 'fa-list-ul';
+		$this->name = esc_html__('End Repeater', 'wpforms');
+		$this->type = 'superaddons_repeater';
+		$this->icon = 'fa-list-ul';
 		$this->order = 550;
 		$this->group = 'standard';
 		$this->hooks();
@@ -41,7 +42,7 @@ class Yeeaddons_WPForms_Field_Repeater extends WPForms_Field
 		add_action('wpforms_frontend_css', array($this, 'frontend_css'));
 		add_action('admin_enqueue_scripts', array($this, 'backend_css'));
 		add_filter("wpforms_process_before_form_data", array($this, "wpforms_process_before_form_data"), 10, 2);
-		add_filter('wpforms_get_form_fields_allowed',     [$this, 'form_fields_allowed']);
+		add_filter('wpforms_get_form_fields_allowed', [$this, 'form_fields_allowed']);
 	}
 	public function form_fields_allowed($allowed_field_types)
 	{
@@ -126,9 +127,11 @@ class Yeeaddons_WPForms_Field_Repeater extends WPForms_Field
 	 */
 	public function field_preview($field)
 	{
-?>
-		<div class="wpforms-pagebreak-divider"><span class="pagebreak-label"><?php esc_html_e("End Repeater", "wpforms-repeater-field") ?><span class="wpforms-pagebreak-title"></span></span><span class="line"></span></div>
-	<?php
+		?>
+		<div class="wpforms-pagebreak-divider"><span
+				class="pagebreak-label"><?php esc_html_e("End Repeater", "wpforms-repeater-field") ?><span
+					class="wpforms-pagebreak-title"></span></span><span class="line"></span></div>
+			<?php
 	}
 	function add_options($type, $field)
 	{
@@ -137,8 +140,8 @@ class Yeeaddons_WPForms_Field_Repeater extends WPForms_Field
 			'label',
 			$field,
 			array(
-				'slug'    => 'repeater_add_button',
-				'value'   => esc_html__('Add button text', 'wpforms-repeater-field'),
+				'slug' => 'repeater_add_button',
+				'value' => esc_html__('Add button text', 'wpforms-repeater-field'),
 			),
 			false
 		);
@@ -146,8 +149,8 @@ class Yeeaddons_WPForms_Field_Repeater extends WPForms_Field
 			'text',
 			$field,
 			array(
-				'slug'  => 'repeater_add_button',
-				'value' => ! empty($field['repeater_add_button']) ? esc_attr($field['repeater_add_button']) : 'Add more...',
+				'slug' => 'repeater_add_button',
+				'value' => !empty($field['repeater_add_button']) ? esc_attr($field['repeater_add_button']) : 'Add more...',
 			),
 			false
 		);
@@ -155,7 +158,7 @@ class Yeeaddons_WPForms_Field_Repeater extends WPForms_Field
 			'row',
 			$field,
 			array(
-				'slug'    => 'repeater_add_button',
+				'slug' => 'repeater_add_button',
 				'content' => $lbl . $fld,
 			)
 		);
@@ -215,40 +218,43 @@ class Yeeaddons_WPForms_Field_Repeater extends WPForms_Field
 			wpforms_html_attributes($primary['id'], array("wpforms-field-repeater-data"), $primary['data'], $primary['attr']),
 			$primary['required']
 		);
-		$repeater_add_button    = ! empty($field['repeater_add_button']) ? $field['repeater_add_button'] : 'Add more...';
-		$limit    = ! empty($field['repeater_limit']) ? $field['repeater_limit'] : '3';
+		$repeater_add_button = !empty($field['repeater_add_button']) ? $field['repeater_add_button'] : 'Add more...';
+		$limit = !empty($field['repeater_limit']) ? $field['repeater_limit'] : '5';
 		if (!isset($field['repeater_initial_rows']) || $field['repeater_initial_rows'] < 0 || $field['repeater_initial_rows'] == "") {
 			$initial_rows = 1;
 		} else {
 			$initial_rows = $field['repeater_initial_rows'];
 		}
-		$initial_rows_map    = ! empty($field['repeater_initial_rows_map']) ? (int) filter_var($field['repeater_initial_rows_map'], FILTER_SANITIZE_NUMBER_INT) : '';
+		$initial_rows_map = !empty($field['repeater_initial_rows_map']) ? (int) filter_var($field['repeater_initial_rows_map'], FILTER_SANITIZE_NUMBER_INT) : '';
 		$map_id = "";
 		if ($initial_rows_map != "") {
 			$initial_rows_map = "wpforms-" . $form_data["id"] . "-field_" . $initial_rows_map;
 			$map_id = "wpforms-" . $form_data["id"] . "-field_" . $field["id"] . "-container";
 		}
-	?>
-		<div class="repeater-field-warp-item-data" data-initial_rows_map="<?php echo esc_attr($initial_rows_map) ?>" data-map_id="<?php echo esc_attr($map_id) ?>" data-initial_rows="<?php echo esc_attr($initial_rows) ?>" data-limit="<?php echo esc_attr($limit) ?>">
-			<div class="repeater-field-warp-item">
-			</div>
-			<div class="repeater-field-footer"><a href='#' class='wpforms-repeater-field-button-add'><?php echo esc_html($repeater_add_button) ?></a></div>
-			<?php
-			$allowed_html = array(
-				'input' => array(
-					'type'      => array(),
-					'name'      => array(),
-					'value'     => array(),
-					'id'   => array(),
-					'class'   => array(),
-					'aria-errormessage'   => array(),
-				),
-			);
-			echo wp_kses($input, $allowed_html);
-			?>
-			<textarea class="wpforms-field-repeater-data-html hidden"></textarea>
-		</div>
-<?php
+		?>
+				<div class="repeater-field-warp-item-data" data-initial_rows_map="<?php echo esc_attr($initial_rows_map) ?>"
+					data-map_id="<?php echo esc_attr($map_id) ?>" data-initial_rows="<?php echo esc_attr($initial_rows) ?>"
+					data-limit="<?php echo esc_attr($limit) ?>">
+					<div class="repeater-field-warp-item">
+					</div>
+					<div class="repeater-field-footer"><a href='#'
+							class='wpforms-repeater-field-button-add'><?php echo esc_html($repeater_add_button) ?></a></div>
+					<?php
+					$allowed_html = array(
+						'input' => array(
+							'type' => array(),
+							'name' => array(),
+							'value' => array(),
+							'id' => array(),
+							'class' => array(),
+							'aria-errormessage' => array(),
+						),
+					);
+					echo wp_kses($input, $allowed_html);
+					?>
+					<textarea class="wpforms-field-repeater-data-html hidden"></textarea>
+				</div>
+				<?php
 	}
 	public function format($field_id, $field_submit, $form_data)
 	{
@@ -314,7 +320,8 @@ class Yeeaddons_WPForms_Field_Repeater extends WPForms_Field
 								$all_field .= '<tr>
 								<td style="' . $style . '"><strong>' . $lb . '</strong></td>
 								<td style="' . $style . '">' . $vl . '</td></tr>';
-							};
+							}
+							;
 						}
 					}
 				}
@@ -325,10 +332,10 @@ class Yeeaddons_WPForms_Field_Repeater extends WPForms_Field
 		$all_field = str_replace("\n", "", $all_field);
 		$value = apply_filters("yeeaddons_wp_repeater_format", $all_field, $datas, $datas_submit);
 		wpforms()->process->fields[$field_id] = array(
-			'name'  => $name,
+			'name' => $name,
 			'value' => $value,
-			'id'    => absint($field_id),
-			'type'  => $this->type,
+			'id' => absint($field_id),
+			'type' => $this->type,
 		);
 	}
 	function get_lb_by_id($id, $form_data)
@@ -336,7 +343,7 @@ class Yeeaddons_WPForms_Field_Repeater extends WPForms_Field
 		$lb = '#' . $id;
 		foreach ($form_data as $field) {
 			if ($id == $field["id"]) {
-				$lb = ! empty($field['label']) ? sanitize_text_field($field['label']) : '#' . $field["id"];
+				$lb = !empty($field['label']) ? sanitize_text_field($field['label']) : '#' . $field["id"];
 				break;
 			}
 		}
