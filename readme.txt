@@ -1,67 +1,104 @@
 === Repeater Fields for WPForms ===
 Contributors: addonsorg
-Tags: WPForms, WPForms fields, Repeater, Repeater form, Repeater field
-Requires at least: 2.0
+Tags: wpforms, repeater, repeater field, repeatable fields, add row
+Requires at least: 6.2
 Tested up to: 7.2
-Stable tag: 1.5.4
-Requires PHP: 5.2
+Requires PHP: 7.4
+Stable tag: 1.6.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-The Repeater Fields for WPForms allow you to create one or more sets of fields that can be repeated.
+Let your visitors add as many rows as they need in WPForms: guests, products, children or jobs. Works with WPForms Lite and Pro.
 
 == Description ==
 
-[youtube https://www.youtube.com/watch?v=79wBkjxbOFw]
+**Repeater Fields for WPForms** repeats a group of fields. Your visitor clicks on a button, and there is a new row for the next guest, the next product or the next job. All rows arrive in one email, with a number for each one.
 
-**DEMO**: <https://demo.add-ons.org/demo-repeater-fields/>
-**Download Pro Version**: <https://add-ons.org/plugin/repeater-field-for-wpforms-pro/>
-**Document**: <https://add-ons.org/document-wpfoms-repeater-fields-2/>
+[youtube https://www.youtube.com/watch?v=WyLCc24C45c]
 
-The Repeater Fields for WPForms allow you to create one or more sets of fields that can be repeated.
+**Demo:** <https://demo.add-ons.org/demo-repeater-fields/>  
+**Documentation:** <https://add-ons.org/document-wpfoms-repeater-fields-2/>  
+**Pro Version:** <https://add-ons.org/plugin/repeater-field-for-wpforms-pro/>  
 
-Have you ever wanted to let your users submit multiple entries of the same field set as a single form on your WordPress site? If so, you’re in luck! This is a plugin to help you do it!
+= Perfect for =
 
-== Features ==
-- **File Uploads Support**
-- **Minimum Rows**: Sets a limit on how many rows of data are required.
-- **Maximum Rows**: Sets a limit on how many rows of data are allowed.
-- **Button Label**: The text shown in the ‘Add Row’ button.
-- **Conditional Logic support**: The field conditional Logic support
-- **Date picker support**: The field date/time support
-- **Entry and print preview support**
-- **Payment fields support**
-- **Drag and drop repeatable fields**
+* The guests of a booking
+* The products of an order
+* The children of a family
+* The jobs in an application, each with a file
+* Tickets with a name for each person
+* Contacts for an emergency
 
-== Pro Version ==
-* File Upload Support
-* Unlimited Minimum
-* Unlimited Maximum
-* Payment fields support
-* 30-day money-back guarantee
-* 1-year support
+= Features =
 
-== WPForms Repeater==
-WPForms repeater fields, WPForms repeatable fields, add repeater to WPForms, dynamic fields WPForms, WPForms clone fields, WPForms repeat group of fields, WPForms repeat section, WPForms nested fields, repeat rows in WPForms, WPForms multi-entry fields, repeating field sets WPForms, WPForms dynamic form sections, WPForms custom repeater, WPForms flexible field group, WPForms add multiple entries, WPForms dynamic input, repeatable form blocks WPForms, WPForms field duplication, WPForms loop fields, WPForms add another row
+* Repeat **one field or many fields** together.
+* Your own title and **a number for every row**.
+* Your own text for the button.
+* Up to **5 rows**, or as many as you like (Pro).
+* **The first rows** (Pro), and **number of rows from a field**: 4 tickets, 4 names (Pro).
+* Rows can be closed and opened with a click.
+* **Conditional logic** for the complete list, and inside of every row (WPForms Pro).
+* **File uploads** and **payment fields** in the rows.
+* Date, phone, dropdown, rating, rich text and slider in the rows, and fields in columns.
+* The rows are in the email, in the entry and in the export.
+* Works with our plugins Cost Calculator, Restrict Date, Email Customizer and PDF.
+
+= How to use it =
+
+1. Open your form in **WPForms**, and add the field **Repeater Start**.
+2. Below it, add the fields that should be repeated.
+3. Below them, add the field **End Repeater**.
+4. Write the title of the rows in Repeater Start, and the text of the button in End Repeater.
+5. Save the form, and test it once.
 
 == Installation ==
-**Normal installation**
 
-1. Download the repeater-field-for-wpforms.zip file to your computer.
-2. Unzip the file.
-3. Upload the `repeater-field-for-wpforms` directory to your `/wp-content/plugins/` directory.
-4. Activate the plugin through the 'Plugins' menu in WordPress.
-5. Document: https://add-ons.org/document-wpfoms-repeater-fields-2/
+1. In WordPress, go to **Plugins > Add Plugin**, and search for "Repeater Fields for WPForms".
+2. Click on **Install Now**, and then on **Activate**. WPForms or WPForms Lite must be active too.
+3. Open a form in **WPForms**.
 
 == Screenshots ==
 
-1. Frontend Working
-2. Backend Field
-3. Addmin builder
+1. The rows on your website
+2. The fields in the form builder
+3. The settings of the repeater
+
+== Frequently Asked Questions ==
+
+= Does it work with WPForms Lite? =
+
+Yes, with WPForms Lite and WPForms Pro.
+
+= What is the difference to the repeater of WPForms Pro? =
+
+This plugin also works with the free version, and it can take the number of rows from a field. Do not put one repeater into the other.
+
+= Can I have more than one repeater in a form? =
+
+Yes. Every repeater needs its own start and end.
+
+= Can I use it on a form with many pages? =
+
+Yes, but the start and the end must be on the same page.
 
 == Changelog ==
+
+= 1.6.0 =
+* Security: The rows are now read from the form and checked on your server, field by field, like every other field of WPForms. Required fields in the rows cannot be skipped.
+* Security: The address of an uploaded file from the browser is not used any more, and forbidden file types are refused.
+* Security: Answers in the rows are always shown as text in the email.
+* Fixed: Required, wrong emails and hidden questions in the rows.
+* Fixed: Conditional logic inside of the rows.
+* Fixed: Calendar, phone, modern dropdown, rich text, slider and upload box in new rows.
+* Fixed: Prices in the rows and the total of the form.
+* Fixed: Two repeaters in one form, and the order of the fields in the email.
+* Fixed: The names of the builder fields "Repeater Start" and "End Repeater" were on the page, and an empty column was in the export.
+* New: The limit of the rows is also checked on your server.
+* New: The export has one column for the complete list.
+* Improved: The files are only loaded on pages with a repeater.
+
 = 1.5.4 =
-- Added: Limit 
+- Added: Limit
 
 = 1.5.3 =
 - Added: Field webhook

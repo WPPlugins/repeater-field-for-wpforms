@@ -11,8 +11,8 @@ class Superaddons_WPForms_Repeater_Settings {
 			$field,
 			array(
 				'slug'    => 'repeater_initial_rows',
-				'value'   => esc_html__( 'Initial Rows', 'wpforms-repeater-field' ),
-				'tooltip' => esc_html__( 'The number of rows at start, if empty no rows will be created', 'wpforms-repeater-field' ),
+				'value'   => esc_html__( 'Initial Rows', 'repeater-field-for-wpforms' ),
+				'tooltip' => esc_html__( 'The number of rows at start, if empty no rows will be created', 'repeater-field-for-wpforms' ),
 			),
 			false
 		);
@@ -25,14 +25,14 @@ class Superaddons_WPForms_Repeater_Settings {
 				'content' => $lbl . $fld,
 			)
 		);
-		$toggle  = '<a href="#" class="toggle-smart-tag-display toggle-unfoldable-cont" data-type="fields"><i class="fa fa-tags"></i><span>' . esc_html__( 'Show Smart Tags', 'cost-calculator-for-wpforms' ) . '</span></a>';
+		$toggle  = '<a href="#" class="toggle-smart-tag-display toggle-unfoldable-cont" data-type="fields"><i class="fa fa-tags"></i><span>' . esc_html__( 'Show Smart Tags', 'repeater-field-for-wpforms' ) . '</span></a>';
 		$lbl = $this->field_element(
 			'label',
 			$field,
 			array(
 				'slug'    => 'repeater_initial_rows_map',
-				'value'   => esc_html__( 'Maps field with Initial Rows', 'wpforms-repeater-field' ),
-				'tooltip' => esc_html__( 'The number of rows at the start map with a field', 'wpforms-repeater-field' ),
+				'value'   => esc_html__( 'Maps field with Initial Rows', 'repeater-field-for-wpforms' ),
+				'tooltip' => esc_html__( 'The number of rows at the start map with a field', 'repeater-field-for-wpforms' ),
 				'after_tooltip' => $toggle
 			),
 			false
@@ -51,8 +51,8 @@ class Superaddons_WPForms_Repeater_Settings {
 			$field,
 			array(
 				'slug'    => 'repeater_limit',
-				'value'   => esc_html__( 'Limit', 'wpforms-repeater-field' ),
-				'tooltip' => esc_html__( 'Max number of rows applicable by the user, leave empty for no limit', 'wpforms-repeater-field' ),
+				'value'   => esc_html__( 'Limit', 'repeater-field-for-wpforms' ),
+				'tooltip' => esc_html__( 'Max number of rows applicable by the user, leave empty for no limit', 'repeater-field-for-wpforms' ),
 			),
 			false
 		);

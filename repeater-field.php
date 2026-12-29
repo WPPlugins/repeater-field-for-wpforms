@@ -9,14 +9,6 @@ if (!defined('ABSPATH'))
 class Yeeaddons_WPForms_Field_Repeater extends WPForms_Field
 {
 	/**
-	 * Pages information.
-	 *
-	 * @since 1.3.7
-	 *
-	 * @var array|bool
-	 */
-	protected $pagebreak;
-	/**
 	 * Primary class constructor.
 	 *
 	 * @since 1.0.0
@@ -24,7 +16,7 @@ class Yeeaddons_WPForms_Field_Repeater extends WPForms_Field
 	public function init()
 	{
 		// Define field type information.
-		$this->name = esc_html__('End Repeater', 'wpforms');
+		$this->name = 'End Repeater';
 		$this->type = 'superaddons_repeater';
 		$this->icon = 'fa-list-ul';
 		$this->order = 550;
@@ -38,85 +30,67 @@ class Yeeaddons_WPForms_Field_Repeater extends WPForms_Field
 	 */
 	private function hooks()
 	{
-		add_action('wpforms_frontend_js', array($this, 'frontend_js'));
+		add_action('init', array($this, 'load_translations'));
+		// Before the script of the conditional logic, which works with the rules of the rows.
+		add_action('wpforms_frontend_js', array($this, 'frontend_js'), 5);
 		add_action('wpforms_frontend_css', array($this, 'frontend_css'));
-		add_action('admin_enqueue_scripts', array($this, 'backend_css'));
-		add_filter("wpforms_process_before_form_data", array($this, "wpforms_process_before_form_data"), 10, 2);
+		add_action('wpforms_builder_enqueues', array($this, 'backend_css'));
+		add_action('admin_enqueue_scripts', array($this, 'entry_css'));
 		add_filter('wpforms_get_form_fields_allowed', [$this, 'form_fields_allowed']);
+		add_filter("wpforms_field_properties_{$this->type}", array($this, 'hide_default_label'), 10, 2);
+		add_filter('wpforms_html_field_value', array($this, 'html_email_value'), 10, 4);
+		add_filter('wpforms_plaintext_field_value', array($this, 'plain_email_value'), 10, 2);
+		add_filter('wpforms_pro_fields_entry_preview_is_field_support_preview', array($this, 'support_preview'), 10, 3);
+	}
+	public function load_translations()
+	{
+		$this->name = esc_html__('End Repeater', 'repeater-field-for-wpforms');
+	}
+	/** "End Repeater" is the name in the form builder, not a text for visitors. */
+	public function hide_default_label($properties, $field)
+	{
+		if (isset($properties['label']['value']) && Yeeaddons_WPForms_Repeater_Rows::is_default_label($properties['label']['value'])) {
+			$properties['label']['disabled'] = true;
+		}
+		return $properties;
+	}
+	public function support_preview($supported, $value, $field)
+	{
+		return isset($field['type']) && $field['type'] === $this->type ? true : $supported;
 	}
 	public function form_fields_allowed($allowed_field_types)
 	{
-		if (is_admin() && isset($_GET['section']) && $_GET['section'] == 'webhooks') {
+		if (is_admin() && isset($_GET['section']) && $_GET['section'] == 'webhooks') { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 			$allowed_field_types[] = 'superaddons_repeater';
 		}
 		return $allowed_field_types;
 	}
-	function wpforms_process_before_form_data($post_content, $entry)
+	private function is_needed($forms)
 	{
-		$zo = false;
-		$new_datas = array();
-		// version wp form 1.7.1.2
-		if (isset($post_content["fields"])) {
-			foreach ($post_content["fields"] as $id => $field) {
-				if ($field["type"] == "repeater_start") {
-					$zo = true;
-					continue;
-				}
-				if ($field["type"] == "superaddons_repeater") {
-					$new_datas[] = $field;
-					$zo = false;
-					continue;
-				}
-				if ($zo) {
-					if (isset($field["required"])) {
-						unset($post_content["fields"][$id]["required"]);
-					}
-				}
-			}
-		}
-		return $post_content;
+		return wpforms()->obj('frontend')->assets_global() || true === wpforms_has_field_type($this->type, $forms, true);
 	}
 	function frontend_js($forms)
 	{
-		if (
-			wpforms()->frontend->assets_global() ||
-			true === wpforms_has_field_type('superaddons_repeater', $forms, true)
-		) {
-			wp_enqueue_script(
-				'wpforsm_repeater',
-				WPFORMS_REPEATER_FIELD_PLUGIN_URL . 'libs/wp_repeater.js',
-				array("jquery"),
-				time()
-			);
+		if ($this->is_needed($forms)) {
+			wp_enqueue_script('wpforsm_repeater', WPFORMS_REPEATER_FIELD_PLUGIN_URL . 'libs/wp_repeater.js', array('jquery'), WPFORMS_REPEATER_FIELD_VERSION, true);
 		}
 	}
 	function frontend_css($forms)
 	{
-		if (
-			wpforms()->frontend->assets_global() ||
-			true === wpforms_has_field_type('superaddons_repeater', $forms, true)
-		) {
-			wp_enqueue_style(
-				'repeater_icon',
-				WPFORMS_REPEATER_FIELD_PLUGIN_URL . 'libs/css/repeatericons.css',
-				array()
-			);
-			wp_enqueue_style(
-				'wpforsm_repeater',
-				WPFORMS_REPEATER_FIELD_PLUGIN_URL . 'libs/wp_repeater.css',
-				array(),
-				"10.0"
-			);
+		if ($this->is_needed($forms)) {
+			wp_enqueue_style('repeater_icon', WPFORMS_REPEATER_FIELD_PLUGIN_URL . 'libs/css/repeatericons.css', array(), WPFORMS_REPEATER_FIELD_VERSION);
+			wp_enqueue_style('wpforsm_repeater', WPFORMS_REPEATER_FIELD_PLUGIN_URL . 'libs/wp_repeater.css', array(), WPFORMS_REPEATER_FIELD_VERSION);
 		}
 	}
-	function backend_css($forms)
+	function backend_css()
 	{
-		wp_enqueue_style(
-			'yeeaddons_wpforsm_repeater_backend',
-			WPFORMS_REPEATER_FIELD_PLUGIN_URL . 'libs/wp_repeater_backend.css',
-			array(),
-			"10.0"
-		);
+		wp_enqueue_style('yeeaddons_wpforsm_repeater_backend', WPFORMS_REPEATER_FIELD_PLUGIN_URL . 'libs/wp_repeater_backend.css', array(), WPFORMS_REPEATER_FIELD_VERSION);
+	}
+	function entry_css()
+	{
+		if (wpforms_is_admin_page()) {
+			$this->backend_css();
+		}
 	}
 	/**
 	 * Field preview inside the builder.
@@ -129,7 +103,7 @@ class Yeeaddons_WPForms_Field_Repeater extends WPForms_Field
 	{
 		?>
 		<div class="wpforms-pagebreak-divider"><span
-				class="pagebreak-label"><?php esc_html_e("End Repeater", "wpforms-repeater-field") ?><span
+				class="pagebreak-label"><?php esc_html_e("End Repeater", "repeater-field-for-wpforms") ?><span
 					class="wpforms-pagebreak-title"></span></span><span class="line"></span></div>
 			<?php
 	}
@@ -141,7 +115,7 @@ class Yeeaddons_WPForms_Field_Repeater extends WPForms_Field
 			$field,
 			array(
 				'slug' => 'repeater_add_button',
-				'value' => esc_html__('Add button text', 'wpforms-repeater-field'),
+				'value' => esc_html__('Add button text', 'repeater-field-for-wpforms'),
 			),
 			false
 		);
@@ -150,7 +124,7 @@ class Yeeaddons_WPForms_Field_Repeater extends WPForms_Field
 			$field,
 			array(
 				'slug' => 'repeater_add_button',
-				'value' => !empty($field['repeater_add_button']) ? esc_attr($field['repeater_add_button']) : 'Add more...',
+				'value' => !empty($field['repeater_add_button']) ? $field['repeater_add_button'] : 'Add more...',
 			),
 			false
 		);
@@ -202,7 +176,7 @@ class Yeeaddons_WPForms_Field_Repeater extends WPForms_Field
 		$this->field_option('advanced-options', $field, $args);
 	}
 	/**
-	 * Field display on the form front-end.
+	 * The rows, the button and the pattern for new rows.
 	 *
 	 * @since 1.0.0
 	 *
@@ -212,149 +186,92 @@ class Yeeaddons_WPForms_Field_Repeater extends WPForms_Field
 	 */
 	public function field_display($field, $field_atts, $form_data)
 	{
+		$rows = 'Yeeaddons_WPForms_Repeater_Rows';
+		$sections = $rows::sections($form_data['fields']);
+		if (empty($sections[$field['id']])) {
+			return;
+		}
+		$section = $sections[$field['id']];
 		$primary = $field['properties']['inputs']['primary'];
-		$input = sprintf(
-			'<input type="hidden" %s %s>',
-			wpforms_html_attributes($primary['id'], array("wpforms-field-repeater-data"), $primary['data'], $primary['attr']),
-			$primary['required']
-		);
-		$repeater_add_button = !empty($field['repeater_add_button']) ? $field['repeater_add_button'] : 'Add more...';
-		$limit = !empty($field['repeater_limit']) ? $field['repeater_limit'] : '5';
-		if (!isset($field['repeater_initial_rows']) || $field['repeater_initial_rows'] < 0 || $field['repeater_initial_rows'] == "") {
-			$initial_rows = 1;
-		} else {
-			$initial_rows = $field['repeater_initial_rows'];
+		$min = $rows::min_rows($field);
+		$max = $rows::max_rows($field);
+		$map = $rows::map_field($field);
+		$numbers = $min ? range(1, $min) : array();
+		// The form comes back with an error, and without AJAX: show what the visitor sent.
+		// phpcs:disable WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput
+		if (isset($_POST['wpforms']['id'], $_POST['wpforms']['fields']) && is_array($_POST['wpforms']['fields']) && absint($_POST['wpforms']['id']) === absint($form_data['id']) && !wp_doing_ajax()) {
+			$numbers = $rows::sent_rows($field, wp_unslash($_POST['wpforms']['fields']));
 		}
-		$initial_rows_map = !empty($field['repeater_initial_rows_map']) ? (int) filter_var($field['repeater_initial_rows_map'], FILTER_SANITIZE_NUMBER_INT) : '';
-		$map_id = "";
-		if ($initial_rows_map != "") {
-			$initial_rows_map = "wpforms-" . $form_data["id"] . "-field_" . $initial_rows_map;
-			$map_id = "wpforms-" . $form_data["id"] . "-field_" . $field["id"] . "-container";
-		}
+		// phpcs:enable
+		$button = isset($field['repeater_add_button']) && '' !== trim($field['repeater_add_button']) ? $field['repeater_add_button'] : __('Add more...', 'repeater-field-for-wpforms');
+		$ids = array_map('strval', array_keys($section['children']));
 		?>
-				<div class="repeater-field-warp-item-data" data-initial_rows_map="<?php echo esc_attr($initial_rows_map) ?>"
-					data-map_id="<?php echo esc_attr($map_id) ?>" data-initial_rows="<?php echo esc_attr($initial_rows) ?>"
-					data-limit="<?php echo esc_attr($limit) ?>">
-					<div class="repeater-field-warp-item">
-					</div>
-					<div class="repeater-field-footer"><a href='#'
-							class='wpforms-repeater-field-button-add'><?php echo esc_html($repeater_add_button) ?></a></div>
-					<?php
-					$allowed_html = array(
-						'input' => array(
-							'type' => array(),
-							'name' => array(),
-							'value' => array(),
-							'id' => array(),
-							'class' => array(),
-							'aria-errormessage' => array(),
-						),
-					);
-					echo wp_kses($input, $allowed_html);
-					?>
-					<textarea class="wpforms-field-repeater-data-html hidden"></textarea>
-				</div>
+		<div class="repeater-field-warp-item-data" data-min="<?php echo absint($min); ?>" data-limit="<?php echo absint($max); ?>"
+			data-map="<?php echo $map ? absint($map) : ''; ?>" data-fields="<?php echo esc_attr(implode(',', $ids)); ?>">
+			<div class="repeater-field-warp-item">
 				<?php
+				foreach ($numbers as $i => $row) {
+					$this->display_row($form_data, $section, $row, $i + 1);
+				}
+				?>
+			</div>
+			<div class="repeater-field-footer"><a href="#" role="button" class="wpforms-repeater-field-button-add<?php echo $map || count($numbers) >= $max ? ' hidden' : ''; ?>"><?php echo esc_html($button); ?></a></div>
+			<input type="hidden" id="<?php echo esc_attr($primary['id']); ?>" class="wpforms-field-repeater-data" name="<?php echo esc_attr($primary['attr']['name']); ?>" value="<?php echo esc_attr(implode(',', $numbers)); ?>">
+			<template class="wpforms-repeater-template"><?php $this->display_row($form_data, $section, $rows::TEMPLATE, 1); ?></template>
+		</div>
+		<?php
 	}
+	private function display_row($form_data, $section, $row, $number)
+	{
+		$start = $section['start'];
+		$title = isset($start['repeater_title']) ? trim($start['repeater_title']) : '';
+		$size = !empty($start['size']) ? $start['size'] : 'medium';
+		?>
+		<div class="repeater-field-item" data-row="<?php echo absint($row); ?>">
+			<div class="repeater-field-header">
+				<div class="repeater-field-header wpforms-repeater-field-<?php echo esc_attr($size); ?>">
+					<div class="repeater-field-header-title"><?php echo esc_html($title); ?> <?php if (!empty($start['repeater_show_number'])) { ?><span class="repeater-field-header-count"><?php echo absint($number); ?></span><?php } ?></div>
+					<div class="repeater-field-header-acctions">
+						<ul>
+							<li><i class="repeater-icon icon-down-open repeater-field-header-acctions-toogle" role="button" tabindex="0" aria-expanded="true" aria-label="<?php esc_attr_e('Open or close this row', 'repeater-field-for-wpforms'); ?>"></i></li>
+							<li><i class="repeater-icon icon-cancel-1 repeater-field-header-acctions-remove" role="button" tabindex="0" aria-label="<?php esc_attr_e('Remove this row', 'repeater-field-for-wpforms'); ?>"></i></li>
+						</ul>
+					</div>
+				</div>
+			</div>
+			<div class="repeater-field-content">
+				<div class="container-repeater-field" data-id="<?php echo absint($row); ?>"><?php Yeeaddons_WPForms_Repeater_Rows::display_row($form_data, $section, $row); ?></div>
+			</div>
+		</div>
+		<?php
+	}
+	/** A page from a cache can still have the form of an older version, whose rows this version cannot read. */
+	public function validate($field_id, $field_submit, $form_data)
+	{
+		if (!is_string($field_submit) || ('' !== $field_submit && !preg_match('/^\d+(,\d+)*$/', $field_submit))) {
+			wpforms()->obj('process')->errors[$form_data['id']][$field_id] = esc_html__('Please reload the page and fill in the form again.', 'repeater-field-for-wpforms');
+		}
+	}
+	/** The value is written later, when the fields of all rows are ready. */
 	public function format($field_id, $field_submit, $form_data)
 	{
-		$check = get_option('_redmuber_item_1504');
-		if (is_array($field_submit)) {
-			$field_submit = array_filter($field_submit);
-			$field_submit = implode("\r\n", $field_submit);
-		}
-		$name = $this->get_lb_by_id($field_id, $form_data["fields"]);
-		$datas = json_decode($field_submit, true);
-		$datas_submit = map_deep($_POST["wpforms"], "sanitize_text_field");
-		$value = "";
-		$vl = "";
-		$all_field = "";
-		$i = 0;
-		foreach ($datas["id"] as $name_id) {
-			if ($i == 0) {
-				$all_field .= '<table border="0" cellpadding="0" cellspacing="0" width="100%">';
-			} else {
-				$all_field .= '<table border="0" cellpadding="0" cellspacing="0" width="100%" style="border-top: 1px solid #e2e2e2;">';
-			}
-			$style = 'padding-top: 25px;padding-bottom: 25px;padding-left:50px;min-width: 113px;padding-right: 10px;line-height: 22px;';
-			$style_first = 'padding-top: 25px;padding-bottom: 25px;min-width: 113px;padding-right: 10px;line-height: 22px;';
-			foreach ($datas["fields"] as $field) {
-				preg_match('/wpforms\[fields\]\[([0-9]+?)\]/', $field, $matches);
-				$id_field = $matches[1];
-				wpforms()->process->fields[$id_field]["value"] = null;
-				wpforms()->process->fields[$id_field]["type"] = "text";
-				if (isset($datas_submit["fields"][$id_field . "_" . $name_id])) {
-					$lb = $this->get_lb_by_id($id_field, $form_data["fields"]);
-					$vl = $datas_submit["fields"][$id_field . "_" . $name_id];
-					if (is_array($vl)) {
-						$vl = implode(", ", $vl);
-					}
-					if ($vl != "") {
-						$all_field .= '<tr>
-						<td style="' . $style . '"><strong>' . $lb . '</strong></td>
-						<td style="' . $style . '">' . $vl . '</td></tr>';
-					}
-				} else {
-					$id_fields = explode("_", $field);
-					if (count($id_fields) > 1) {
-						$id_field = $id_fields[2];
-						$lb = $this->get_lb_by_id($id_field, $form_data["fields"]);
-						//uppload
-						$vl_upload = sanitize_text_field($_POST[$field . "_" . $name_id]);
-						if ($vl_upload != "") {
-							$vl_upload = stripslashes($vl_upload);
-							$uploads = json_decode($vl_upload, true);
-							$data_uploads = array();
-							foreach ($uploads as $upload) {
-								if ($check == "ok") {
-									$data_uploads[] = $upload["url"];
-								} else {
-									$data_uploads[] = "Upload Field need Pro version";
-								}
-							}
-							$vl = implode(" </br> ", $data_uploads);
-							if (is_array($vl)) {
-								$vl = implode(", ", $vl);
-							}
-							if ($vl != "") {
-								$all_field .= '<tr>
-								<td style="' . $style . '"><strong>' . $lb . '</strong></td>
-								<td style="' . $style . '">' . $vl . '</td></tr>';
-							}
-							;
-						}
-					}
-				}
-			}
-			$all_field .= "</table>";
-			$i++;
-		}
-		$all_field = str_replace("\n", "", $all_field);
-		$value = apply_filters("yeeaddons_wp_repeater_format", $all_field, $datas, $datas_submit);
-		wpforms()->process->fields[$field_id] = array(
-			'name' => $name,
-			'value' => $value,
+		wpforms()->obj('process')->fields[$field_id] = array(
+			'name' => isset($form_data['fields'][$field_id]['label']) ? sanitize_text_field($form_data['fields'][$field_id]['label']) : '',
+			'value' => '',
 			'id' => absint($field_id),
 			'type' => $this->type,
 		);
 	}
-	function get_lb_by_id($id, $form_data)
-	{
-		$lb = '#' . $id;
-		foreach ($form_data as $field) {
-			if ($id == $field["id"]) {
-				$lb = !empty($field['label']) ? sanitize_text_field($field['label']) : '#' . $field["id"];
-				break;
-			}
-		}
-		return $lb;
-	}
 	public function html_email_value($val, $field, $form_data = array(), $context = '')
 	{
-		if (empty($field['value']) || $field['type'] !== $this->type) {
+		if (empty($field['value']) || empty($field['type']) || $field['type'] !== $this->type) {
 			return $val;
 		}
-		return $field['value'];
+		return in_array($context, array('entry-table', 'email-plain'), true) ? nl2br(esc_html(Yeeaddons_WPForms_Repeater_Rows::plain($field['value']))) : wp_kses_post($field['value']);
+	}
+	public function plain_email_value($val, $field)
+	{
+		return !empty($field['value']) && !empty($field['type']) && $field['type'] === $this->type ? Yeeaddons_WPForms_Repeater_Rows::plain($field['value']) : $val;
 	}
 }
 new Yeeaddons_WPForms_Field_Repeater();
